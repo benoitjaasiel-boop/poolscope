@@ -9,7 +9,7 @@ A Solana desk editor has two ways to compare trading volume. Which comparison be
 Use Python 3.10+ with HTTPS support, an internet connection and a modern browser. The local server and offline tests use the standard library. Run these commands in the repository root.
 
 ```sh
-python -B -m unittest test_study test_release
+python -B -m unittest test_study test_release test_fixed
 python -B server.py
 ```
 
@@ -45,26 +45,24 @@ python -m pip install --no-deps --only-binary=:all: --require-hashes -r requirem
 python -B serve.py
 ```
 
-Only an authorized operator should use [the Render configuration](render.yaml). Hosting requires the analyst adapter and a server-side secret. An unset or malformed configuration stops startup. No process reads a .env file. No key is needed for local keyless review. Keep one instance and one process. Use /healthz for liveness. Check both readiness paths and compare the output with the film before inviting reviewers. [Free instance sleep](https://render.com/docs/free) can add a hosting delay.
+Use one process, one instance and a fixed study. The [Render template](render.yaml) selects the free Python runtime. It sets `POOLSCOPE_SOURCE=keyless`, `POOLSCOPE_PUBLIC_KEYLESS=1` and `POOLSCOPE_BIND=0.0.0.0` only on the host. No account secret is needed. Waitress refuses public binding without explicit opt-in. To test that mode locally, set only `POOLSCOPE_PUBLIC_KEYLESS=1` and retain the default loopback address. The normal local mode still expires after six hours.
 
-The WSGI Analyst worker rechecks the same fixed historical windows after five hours. It switches the whole study only once the replacement has all histories and both featured tests. During a refresh or recoverable failure the page labels the previous check and its original UTC time. A failure never extends the six-hour validity period. Expired results are removed. An access denial stops collection. A failed recheck receives a bounded retry frequency with backoff. No credentials or source candles are written to disk. There is no scheduled keyless collection.
+A single acquisition runs at startup. Only a complete study with both featured tests and all 182 comparisons becomes a fixed historical sample in process memory. The app shows the December 2026 window and UTC check time. There is no background market polling, market file, disk cache or user-triggered retrieval. Incomplete studies remain visibly incomplete and expire. Shutdown discards the study. A platform restart requires a new acquisition. [Free instance sleep](https://render.com/docs/free) can add a hosting delay. Do not use a restart loop to overcome upstream limits.
+
+`/healthz` checks the process only. `/readyz` checks both featured comparisons. Wait for `/readyz/full` and check Method before sharing a demonstration. This is a historical comparison, not a live feed.
 
 ## Follow the 89-second walkthrough
 
 1. Choose **RUMORS / LIANG → Check the numbers**. Compare the full window with the 15 common full hours. One pool opened partway through the day. Removing the strongest allowed block still leaves the same leader in the filmed run.
 2. Switch to **STONK / LIANG**. Both definitions agree before the test. Choose **Replay the flip**. The recommended hour begins at 10:00 UTC on December 9. Look for the share moving through 50%. Restore it or test another start and duration under the grid. The chart always shows the recommended case. The grid reports the verdict for the cursor selection separately.
-3. Choose **Check a claim → Save claim** and reopen the JSON with **Open claim file**. In a copy, increase `comparison.reversals` by one and try again. The browser compares all claim fields with a fresh read of the server’s calculated result. File contents stay in the browser. This check cannot establish authorship, authenticate a provider or prove the view has never changed.
+3. Choose **Check a claim → Save claim → Open claim file**. The claim is an in-memory file containing only the test identity, outcome, counts and recommended exclusion. Change the reversal count by one in the dialog and check again. The file remains in this tab, with no download, upload or persistent storage. Reloading clears it. A match verifies agreement with the calculation only.
 4. Select **All pairs** to see reversals, cases with no reversal and insufficient evidence. **Follow-up** shows seven pairs fixed before fetching the later window. Open **baton / FUNNY** and **LIANG / BITCAT** for a reversal and a missing-data example in the filmed run. If upstream data changes, report the current result and timestamp.
 
 ## How CoinGecko API is used
 
 The default local adapter uses the [official keyless onchain route](https://docs.coingecko.com/docs/keyless-public-api) at GeckoTerminal v2. The [multi-pool request](https://docs.coingecko.com/reference/pools-addresses) supplies creation times. The [hourly OHLCV request](https://docs.coingecko.com/reference/pool-ohlcv-contract-address) supplies USD trading volume. One call per pool covers both windows. Responses are checked and reduced on the server. Source observations are discarded after calculation. No history, price, volume series or per-pool USD amounts are returned by the UI API.
 
-Only fixed GET views exist. The browser reads status, the study index and one precomputed comparison by ID. Refreshing or changing the URL cannot request another market or window from the provider. New claim files contain analytical outcomes, test counts and the recommended interval. Prices, volumes, percentages, ratios and the interval grid are excluded. Earlier local v1 claims can still be compared in the browser without uploading them. No arbitrary query service, downloadable candles, hour-level CSV or raw evidence file is included.
-
-See [.env.example](.env.example) for environment names. No configuration file is auto-loaded. The optional `POOLSCOPE_SOURCE=analyst` route uses the CoinGecko Pro Onchain base and a server-only `COINGECKO_PRO_API_KEY` request header. Use it only with applicable permission. The Analyst adapter has been tested with stubs only. The keyless branch is the path used for the recorded study. Never put a credential in a URL, client, log, issue or commit.
-
-For an optional server-only entitlement check, run `python -B check.py --analyst` in a properly configured environment. This invokes the official [API Usage endpoint](https://docs.coingecko.com/reference/api-usage) once, independently of the UI. Without a key the command makes no request. A recognized Analyst plan and apparent call capacity do not establish licensing rights, actual endpoint coverage or successful reproduction. There is no automatic fallback between adapters. The [hackathon access terms](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) limit promotional access to the project through December 31, 2026.
+The application exposes only fixed views. The browser can see the study design, collection status and derived comparisons. It never receives provider metadata dumps, candle records, price series or hourly amounts. The operator cannot choose a custom market through the UI. There is no data export. See [.env.example](.env.example) for non-secret settings. No configuration file is auto-loaded. The hosted entry accepts only keyless mode.
 
 ## How Solana is used
 

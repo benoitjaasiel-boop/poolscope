@@ -95,3 +95,4 @@ dialog small{display:block;margin-top:14px}
 }
 @media(max-width:370px){nav a,.switch a{font-size:12.5px}#source{font-size:12px}.mast .brand{font-size:19px}.controls button{font-size:13px}.legend{font-size:12px}.choices small{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.chart .trace{stroke-dashoffset:0}}
+#edit{margin:14px 0 0}#edit:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px}#edit label{font-size:14px}#countEdit{width:88px;min-height:44px;text-align:center;font-size:17px}#load:disabled{opacity:.55;cursor:default}

@@ -2,6 +2,7 @@
 import os
 import threading
 from rotation import Rotation
+from fixed import FixedStudy
 from server import response
 
 STATUS = {200:"OK", 404:"Not Found", 405:"Method Not Allowed", 503:"Service Unavailable"}
@@ -22,14 +23,11 @@ def application(study):
 def settings(env):
     host = env.get("POOLSCOPE_BIND", "127.0.0.1")
     mode = env.get("POOLSCOPE_SOURCE", "keyless")
-    if host not in ("127.0.0.1","0.0.0.0") or mode not in ("analyst","keyless"):
-        raise SystemExit("Invalid deployment configuration.")
-    if host != "127.0.0.1" and mode != "analyst":
-        raise SystemExit("Public binding requires the Analyst adapter.")
-    if mode == "analyst":
-        key = env.get("COINGECKO_PRO_API_KEY", "")
-        if not key or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
-            raise SystemExit("Missing or invalid server credential.")
+    opt=env.get("POOLSCOPE_PUBLIC_KEYLESS","0")
+    if host not in ("127.0.0.1","0.0.0.0") or mode!="keyless" or opt not in ("0","1"):
+        raise SystemExit("This release supports keyless mode only.")
+    if host!="127.0.0.1" and opt!="1":
+        raise SystemExit("Public binding requires explicit keyless opt-in.")
     try:
         port = int(env.get("PORT","8765"))
         if not 0 < port <= 65535:
@@ -42,7 +40,7 @@ def settings(env):
 def main():
     from waitress import create_server
     host,port,mode = settings(os.environ)
-    study = Rotation(mode)
+    study = FixedStudy() if os.getenv("POOLSCOPE_PUBLIC_KEYLESS")=="1" else Rotation(mode)
     http = create_server(application(study),host=host,port=port,threads=6,
                          expose_tracebacks=False,ident="PoolScope",
                          max_request_body_size=8192,max_request_header_size=16384,

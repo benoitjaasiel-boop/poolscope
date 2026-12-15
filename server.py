@@ -57,7 +57,7 @@ def make_server(study, port):
 
 
 if __name__=="__main__":
-    study = Study()
+    study = Study("keyless")
     with make_server(study,int(os.getenv("PORT","8765"))) as server:
         print("PoolScope local study at http://127.0.0.1:"+str(server.server_port)+"/",flush=True)
         threading.Thread(target=study.run,daemon=True).start()

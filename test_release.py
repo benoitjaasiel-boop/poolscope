@@ -39,9 +39,12 @@ class DeploymentTests(unittest.TestCase):
                     {"POOLSCOPE_SOURCE":"analyst"},{"POOLSCOPE_SOURCE":"analyst","COINGECKO_PRO_API_KEY":"bad\nvalue"}):
             with self.assertRaises(SystemExit):
                 settings(bad)
-        config={"POOLSCOPE_BIND":"0.0.0.0","POOLSCOPE_SOURCE":"analyst","PORT":"10000",
-                "COINGECKO_PRO_API_KEY":"unit-test-only"}
-        self.assertEqual(settings(config),("0.0.0.0",10000,"analyst"))
+        config={"POOLSCOPE_BIND":"0.0.0.0","POOLSCOPE_SOURCE":"keyless","PORT":"10000",
+                "POOLSCOPE_PUBLIC_KEYLESS":"1"}
+        self.assertEqual(settings(config),("0.0.0.0",10000,"keyless"))
+        for invalid in ({"POOLSCOPE_SOURCE":"analyst"},{"POOLSCOPE_PUBLIC_KEYLESS":"yes"},{"POOLSCOPE_PUBLIC_KEYLESS":"0"}):
+            with self.assertRaises(SystemExit):
+                settings(config|invalid)
 
     def test_keyless_never_schedules(self):
         r=Rotation("keyless",factory)

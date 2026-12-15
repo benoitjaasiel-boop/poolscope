@@ -16,17 +16,17 @@ const table=(labels,rows,cls="")=>'<div class="tbl '+cls+'"><table><thead><tr>'+
 const credit=()=>data.mode==="keyless"?"GeckoTerminal v2 · Keyless":"CoinGecko Onchain · Pro endpoint";
 const switcher=(list,id)=>'<div class="switch">'+list.map(([target,title])=>'<a aria-current="'+(id===target)+'" href="#'+target+'">'+title+'</a>').join("")+'</div>';
 const examples=id=>switcher([["original-1","RUMORS / LIANG"],["original-0","STONK / LIANG"]],id);
-// v2 is a verdict only. Keep the former local shape solely for validating existing files.
-function receipt(r,legacy=false){
- const comparison={pair:r.a+' / '+r.b,window:r.window,outcome:r.state,matched:r.matched,eligible:r.eligible,
-   tests:r.tests,reversals:r.tests?r.flips:null,singleHourReversals:r.tests?r.single:null,
-   recommended:r.best?{startUTC:at(r,r.best.start).toISOString(),hours:r.best.length,leader:leader(r,r.best.afterSide)}:null,
-   reason:r.reason??null};
- if(legacy){
-   comparison.fullRatio=r.fullRatio??null;comparison.matchedRatio=r.matchedRatio??null;
-   if(r.best)Object.assign(comparison.recommended,{afterRatio:r.best.afterRatio,afterShare:r.best.afterShare});
- }
- return {schema:legacy?"poolscope-claim-1":"poolscope-claim-2",source:"Powered by CoinGecko API / GeckoTerminal · https://www.geckoterminal.com/",design:data.lock,id:r.id,comparison};
+// The File is a tab-only record. No URL, filesystem, upload or download.
+let saved=null;
+function receipt(r){
+ return {design:data.lock,id:r.id,pair:[r.a,r.b],window:r.window,outcome:r.state,tests:r.tests,
+   reversals:r.tests?r.flips:null,cut:r.best?[r.best.start,r.best.length]:null};
+}
+function editClaim(){
+ const has=saved&&current&&saved.id===current.id;
+ $("load").disabled=!has;
+ $("edit").hidden=!has||!saved.tests;
+ if(has)$("countEdit").value=saved.reversals??"";
 }
 function announcement(){
  const n=$("notice"), loading=data.phase==="loading";
@@ -40,6 +40,7 @@ function announcement(){
    n.hidden=false;n.className=data.refresh==="checking"?"":"warn";
    n.textContent=(data.refresh==="checking"?"Rechecking historical results. ":"Refresh incomplete. ")+"Showing the last complete check from "+checked+".";
  }
+ if(data.refresh==="fixed")$("source").firstElementChild.innerHTML="<strong>Solana</strong> · Fixed study · Dec 8–12, 2026 UTC";
  $("stamp").textContent=credit()+" · "+(loading?"Started ":"Checked ")+(loading?data.started:data.updated).slice(0,19).replace('T',' ')+" UTC";
 }
 function waitView(){
@@ -187,7 +188,7 @@ function method(){
  '<h2>Two definitions of volume</h2><p>A full-window ratio needs every expected observation while each pool existed, including its partial opening hour. A match needs both pools to have existed for the entire UTC hour with valid positive volume on both sides. No swaps reported, invalid candles, absent histories and failed responses stay unknown.</p>'+
  '<h2>What would change the leader?</h2><p>Compare matched sums for A and B. Remove each consecutive block from both, retaining at least half of the matched hours. Only a strict change of sign counts. A missing shared hour, fewer than two matches, or a starting tie stops the search.</p><p>Prefer the shortest reversal, then the strongest swing against the leader, then the earliest. Without a reversal show the most adverse allowed cut. Every result is checked by summing retained rows again. The share chart shows A divided by the two pools’ combined matched volume. Its vertical scale fits each case around 50%.</p>'+
  '<h2>Study design</h2><p>2026 · '+wd("original")+' and '+wd("later")+'. End times are exclusive. The first two examples were chosen after inspection. The later panel reuses this cohort, with seven pairs fixed before collection. All other pairings are exploratory.</p><p>Local design time '+data.locked.slice(0,19).replace("T"," ")+' UTC. SHA-256 of study.json</p><code>'+data.lock+'</code>'+
- '<h2>Source requests</h2><p>Pool metadata in one batch, then one fixed OHLCV history per available pool. No source download or trading recommendation. Claims contain results only. They can be checked against a new run of the same design.</p>'+
+ '<h2>Source requests</h2><p>Pool metadata in one batch, then one fixed OHLCV history per available pool. No source export or trading recommendation. Claims stay in this tab. Checks compare test counts with the same calculation. The hosted version holds dated comparisons in memory for the life of the process.</p>'+
  table(["Request","UTC start","Outcome"],data.calls.map(c=>[c.item,c.start.slice(5,19).replace("T"," "),c.status]))+
  '<details><summary>14 Solana pool addresses</summary>'+Object.entries(data.pools).map(([n,a])=>'<p><a target="_blank" rel="noreferrer" href="https://www.geckoterminal.com/solana/pools/'+a+'">'+n+' ↗</a><br><code>'+a+'</code></p>').join("")+'</details></article>';
 }
@@ -225,26 +226,32 @@ $("receipt").disabled=true;
 $("receipt").onclick=()=>{
  if(!current)return;
  $("feedback").textContent="";$("feedback").className="";
- $("filecase").textContent=current.a+" / "+current.b+" · "+wd(current.window);$("dialog").showModal();
+ $("filecase").textContent=current.a+" / "+current.b+" · "+wd(current.window);editClaim();$("dialog").showModal();
 };
 $("close").onclick=()=>$("dialog").close();
 $("save").onclick=()=>{
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt(current),null,2)],{type:"application/json"}));
- a.download="PoolScope-"+current.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ if(!current)return;
+ const claim=receipt(current);
+ saved={...claim,file:new File([JSON.stringify(claim)],"claim.json",{type:"application/json"})};editClaim();
+ $("feedback").className="";$("feedback").textContent="Saved in this tab. Check the count or change it to test a copy.";
 };
-$("load").onclick=()=>$("file").click();
-$("file").onchange=async ev=>{
- const f=ev.target.files[0];ev.target.value="";if(!f)return;
- const msg=$("feedback");let d;
+$("countEdit").oninput=()=>{$("feedback").textContent=""};
+$("load").onclick=async()=>{
+ if(!current||!saved||saved.id!==current.id)return;
+ const msg=$("feedback"),run=data.started,previous=saved;
+ const copy=JSON.parse(await previous.file.text());
+ if(saved!==previous||current?.id!==copy.id)return;
+ if(copy.tests){
+   if(!/^\d{1,6}$/.test($("countEdit").value)){
+     msg.className="fail";msg.textContent="Enter a whole number.";return;
+   }
+   copy.reversals=Number($("countEdit").value);
+ }
  try{
-   if(f.size>4096)throw Error();
-   d=JSON.parse(await f.text());
-   if(!data.rows.some(r=>r.id===d.id)||d.design!==data.lock)throw Error();
- }catch{msg.className="fail";msg.textContent="Cannot check this file. Choose a claim from a completed comparison in this study.";return}
- try{
-   const r=await ask("test/"+d.id);
-   if(!same(receipt(r,d.schema==="poolscope-claim-1"),d)){
-     msg.className="fail";msg.textContent="Claim rejected. The file differs from this calculation. The current view is unchanged.";return;
+   const r=await ask("test/"+copy.id);
+   if(run!==data.started||current?.id!==copy.id)return;
+   if(!same(receipt(r),copy)){
+     msg.className="fail";msg.textContent="Claim rejected. The count differs from this calculation. The current view is unchanged.";return;
    }
    msg.className="";msg.textContent="Claim matches · "+r.a+" / "+r.b+" · "+(r.tests?r.tests+" tests · "+r.flips+" reversals.":"Insufficient evidence · 0 tests. No verdict.");
  }catch{msg.className="fail";msg.textContent="Server unavailable. The claim was not checked."}
@@ -260,7 +267,7 @@ async function refresh(){
      const init=!data,wasFailed=failed,oldRun=data?.started;
      data=init?status:await ask("study");failed=false;announcement();
      const changed=oldRun!==data.started, ended=["expired","failed"].includes(data.phase);
-     if((changed||ended)&&$("dialog").open)$("dialog").close();
+     if(changed||ended){saved=null;if($("dialog").open)$("dialog").close()}
      if(changed||wasFailed||!current||ended){
        const state=["search","filter","window"].map(id=>$(id)?.value);
        const old=current,wasReplay=replay;
@@ -272,6 +279,7 @@ async function refresh(){
      }
    }
    if(!failed&&data.phase==="loading")delay=data.loaded<3&&Date.now()-Date.parse(data.started)<12000?220:1800;
+   else if(!failed&&data.refresh==="fixed")delay=null;
    else if(!failed&&data.mode==="analyst"&&data.refresh){
      delay=data.refresh==="checking"?3000:60000;
      if(status.expiresIn>0)delay=Math.min(delay,status.expiresIn*1000);

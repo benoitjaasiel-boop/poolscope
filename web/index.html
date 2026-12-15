@@ -26,10 +26,11 @@
 <dialog id="dialog" aria-labelledby="heading">
 <div class="row"><h2 id="heading">Check a claim</h2><button id="close" aria-label="Close">×</button></div>
 <p id="filecase"></p>
-<p>Save a small record of the recommended result. Open it here to compare every field with this server’s calculation.</p>
+<p>Save the result in this tab. Check it against the server, then change the reversal count to test a copy.</p>
 <button class="solid" id="save">Save claim</button>
-<button id="load">Open claim file</button><input type="file" hidden id="file" accept=".json,application/json">
+<div id="edit" hidden><label for="countEdit">Reversals in this copy</label><input autocomplete="off" inputmode="numeric" type="text" id="countEdit" maxlength="6"></div>
+<button id="load" disabled>Open claim file</button>
 <p id="feedback" role="status"></p>
-<small>Files stay in your browser. A match checks the calculation for this study only. It cannot confirm who made the file.</small>
+<small>The claim file exists only in this tab. Reloading clears it. A match checks only this study’s calculation.</small>
 </dialog>
 </body></html>
