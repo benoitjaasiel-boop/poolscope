@@ -13,7 +13,7 @@ const bestTitle=r=>r.state==="insufficient"?"Insufficient evidence":r.state==="h
 const bucket=state=>({reversal:"Reversal",holds:"No reversal",insufficient:"Insufficient"})[state];
 const ask=async api=>{const res=await fetch("/api/"+api,{cache:"no-store"});if(!res.ok)throw Error();return res.json()};
 const table=(labels,rows,cls="")=>'<div class="tbl '+cls+'"><table><thead><tr>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-const credit=()=>data.mode==="keyless"?"GeckoTerminal v2 · Keyless":"CoinGecko Onchain · Pro endpoint";
+const credit=()=>data.mode==="snapshot"?"GeckoTerminal v2 · Keyless snapshot":data.mode==="keyless"?"GeckoTerminal v2 · Keyless":"CoinGecko Onchain · Pro endpoint";
 const switcher=(list,id)=>'<div class="switch">'+list.map(([target,title])=>'<a aria-current="'+(id===target)+'" href="#'+target+'">'+title+'</a>').join("")+'</div>';
 const examples=id=>switcher([["original-1","RUMORS / LIANG"],["original-0","STONK / LIANG"]],id);
 // The File is a tab-only record. No URL, filesystem, upload or download.
@@ -40,8 +40,8 @@ function announcement(){
    n.hidden=false;n.className=data.refresh==="checking"?"":"warn";
    n.textContent=(data.refresh==="checking"?"Rechecking historical results. ":"Refresh incomplete. ")+"Showing the last complete check from "+checked+".";
  }
- if(data.refresh==="fixed")$("source").firstElementChild.innerHTML="<strong>Solana</strong> · Fixed study · Dec 8–12, 2026 UTC";
- $("stamp").textContent=credit()+" · "+(loading?"Started ":"Checked ")+(loading?data.started:data.updated).slice(0,19).replace('T',' ')+" UTC";
+ if(data.refresh==="fixed")$("source").firstElementChild.innerHTML="<strong>Solana</strong> · "+(data.mode==="snapshot"?"Saved study":"Fixed study")+" · Dec 8–12, 2026 UTC";
+ $("stamp").textContent=credit()+" · "+(data.mode==="snapshot"?"Collected ":loading?"Started ":"Checked ")+(loading?data.started:data.updated).slice(0,19).replace('T',' ')+" UTC";
 }
 function waitView(){
  const loading=data.phase==="loading";
@@ -184,11 +184,11 @@ function follow(){
  $("view").innerHTML='<h1>Does it happen again?</h1><p>Dec 11, 2026 · 00:00 to 24:00 UTC. Same 14 Solana pools, a later day. Seven disjoint pairs were fixed before data collection.</p><div class="panel sub"><h2 id="fixed">'+(rows.length!==7?rows.length+" of 7 checked":usable.length?usable.filter(r=>r.single).length+" of "+usable.length+" eligible pairs had a one-hour reversal.":"No eligible comparisons.")+'</h2><p>Of 7 fixed pairs, '+(rows.length-usable.length)+' lacked sufficient evidence and '+(7-rows.length)+' are pending. A longer reversal does not count toward this question.</p></div>'+list(rows)+'<p>Pool addresses were sorted in ASCII order and paired with the next unused address. No replacements. Reusing pools on a different day limits generalization.</p><p><a href="#method">View the fixed design and request log →</a></p>';
 }
 function method(){
- $("view").innerHTML='<article><h1>Method & sources</h1><p>'+credit()+' · Solana DEX pool creation times and positive hourly USD volume. Fixed addresses identify pools. The server requests these histories directly and keeps source observations in working memory only during calculation.</p>'+
+ $("view").innerHTML='<article><h1>Method & sources</h1><p>'+credit()+' · Solana DEX pool creation times and positive hourly USD volume. Fixed addresses identify pools. '+(data.mode==="snapshot"?"This saved study replays comparisons calculated on "+data.updated.slice(0,19).replace("T"," ")+" UTC. It makes no live market requests. Run the keyless source locally for a new calculation.":"The server requests these histories directly and keeps source observations in working memory only during calculation.")+'</p>'+
  '<h2>Two definitions of volume</h2><p>A full-window ratio needs every expected observation while each pool existed, including its partial opening hour. A match needs both pools to have existed for the entire UTC hour with valid positive volume on both sides. No swaps reported, invalid candles, absent histories and failed responses stay unknown.</p>'+
  '<h2>What would change the leader?</h2><p>Compare matched sums for A and B. Remove each consecutive block from both, retaining at least half of the matched hours. Only a strict change of sign counts. A missing shared hour, fewer than two matches, or a starting tie stops the search.</p><p>Prefer the shortest reversal, then the strongest swing against the leader, then the earliest. Without a reversal show the most adverse allowed cut. Every result is checked by summing retained rows again. The share chart shows A divided by the two pools’ combined matched volume. Its vertical scale fits each case around 50%.</p>'+
  '<h2>Study design</h2><p>2026 · '+wd("original")+' and '+wd("later")+'. End times are exclusive. The first two examples were chosen after inspection. The later panel reuses this cohort, with seven pairs fixed before collection. All other pairings are exploratory.</p><p>Local design time '+data.locked.slice(0,19).replace("T"," ")+' UTC. SHA-256 of study.json</p><code>'+data.lock+'</code>'+
- '<h2>Source requests</h2><p>Pool metadata in one batch, then one fixed OHLCV history per available pool. No source export or trading recommendation. Claims stay in this tab. Checks compare test counts with the same calculation. The hosted version holds dated comparisons in memory for the life of the process.</p>'+
+ '<h2>'+(data.mode==="snapshot"?"Original collection":"Source requests")+'</h2><p>Pool metadata in one batch, then one fixed OHLCV history per available pool. No source export or trading recommendation. Claims stay in this tab. Checks compare test counts with the same calculation. Only derived comparisons are shown.</p>'+
  table(["Request","UTC start","Outcome"],data.calls.map(c=>[c.item,c.start.slice(5,19).replace("T"," "),c.status]))+
  '<details><summary>14 Solana pool addresses</summary>'+Object.entries(data.pools).map(([n,a])=>'<p><a target="_blank" rel="noreferrer" href="https://www.geckoterminal.com/solana/pools/'+a+'">'+n+' ↗</a><br><code>'+a+'</code></p>').join("")+'</details></article>';
 }

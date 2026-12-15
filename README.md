@@ -4,12 +4,18 @@ A Solana desk editor has two ways to compare trading volume. Which comparison be
 
 [Long Tail · Analytics, Data & Media](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · [Powered by CoinGecko API](https://www.coingecko.com/en/api) · [Powered by GeckoTerminal](https://www.geckoterminal.com/)
 
+## Two ways to review the study
+
+The hosted **Saved study** replays derived comparisons calculated on December 15, 2026 at 13:03:55 UTC from a keyless GeckoTerminal v2 collection. The two observation windows start on December 8 and December 11. The request table records the original collection. The hosted app makes no market calls, even at startup. A claim checks agreement with those computed results.
+
+Use the commands below to run a separate **keyless calculation** from the same public study design. This needs a network connection and remains subject to historical availability, corrections and shared-IP limits. Check the film hashes to detect changes.
+
 ## Run from a clean checkout
 
 Use Python 3.10+ with HTTPS support, an internet connection and a modern browser. The local server and offline tests use the standard library. Run these commands in the repository root.
 
 ```sh
-python -B -m unittest test_study test_release test_fixed
+python -B -m unittest test_study test_release test_fixed test_snapshot
 python -B server.py
 ```
 
@@ -21,7 +27,7 @@ python -B check.py --film
 
 The film check prints one verdict for each of three scenes. It hashes the two computed example results (including the interval grids) and the seven follow-up summaries. It ignores fetch times and transport. Exit 0 means those derived outputs match the filmed study. Exit 2 means the study is incomplete. Exit 3 flags a difference. Use `python -B check.py` to inspect a run without comparing it to the film. The hashes check repeatability only. They do not authenticate the underlying provider.
 
-### First visit and readiness
+### First visit and readiness for a new keyless calculation
 
 Start one process before review. It immediately requests the metadata and three histories needed for the two featured examples. Until a pair is computed there is no verdict. The other eleven histories arrive in the background. A first-time visitor can use the featured pairs while the full study finishes. Multiple browsers share this single calculation. Each launch requires network access and historical coverage. No uploaded archive, synthetic runtime or silent fallback is provided.
 
@@ -45,11 +51,11 @@ python -m pip install --no-deps --only-binary=:all: --require-hashes -r requirem
 python -B serve.py
 ```
 
-Use one process, one instance and a fixed study. The [Render template](render.yaml) selects the free Python runtime. It sets `POOLSCOPE_SOURCE=keyless`, `POOLSCOPE_PUBLIC_KEYLESS=1` and `POOLSCOPE_BIND=0.0.0.0` only on the host. No account secret is needed. Waitress refuses public binding without explicit opt-in. To test that mode locally, set only `POOLSCOPE_PUBLIC_KEYLESS=1` and retain the default loopback address. The normal local mode still expires after six hours.
+The [Render template](render.yaml) selects one Python service with POOLSCOPE_SOURCE=snapshot and POOLSCOPE_BIND=0.0.0.0. The host must supply POOLSCOPE_SAMPLE_B64 separately. The source contains a SHA-256 pin and no sample. The snapshot loader checks size, digest, study identity, pair order, interval counts and coverage before opening the port. A missing or changed projection stops startup. Only comparison views are exposed. There is no refresh, acquisition thread, file export or raw response store. The ordinary source checkout needs no host configuration.
 
-A single acquisition runs at startup. Only a complete study with both featured tests and all 182 comparisons becomes a fixed historical sample in process memory. The app shows the December 2026 window and UTC check time. There is no background market polling, market file, disk cache or user-triggered retrieval. Incomplete studies remain visibly incomplete and expire. Shutdown discards the study. A platform restart requires a new acquisition. [Free instance sleep](https://render.com/docs/free) can add a hosting delay. Do not use a restart loop to overcome upstream limits.
+To run a new keyless study with Waitress, omit POOLSCOPE_SAMPLE_B64 and select POOLSCOPE_SOURCE=keyless. Public binding in this mode requires POOLSCOPE_PUBLIC_KEYLESS=1. Use one process and instance. A complete keyless run in this opt-in mode holds derived results in process memory until shutdown. Other runs expire after six hours. Do not restart in a loop.
 
-`/healthz` checks the process only. `/readyz` checks both featured comparisons. Wait for `/readyz/full` and check Method before sharing a demonstration. This is a historical comparison, not a live feed.
+Use /healthz for platform health. Check /readyz and /readyz/full before review. Both become available after snapshot validation. [Free instance sleep](https://render.com/docs/free) can still add a platform delay.
 
 ## Follow the 89-second walkthrough
 
@@ -62,7 +68,7 @@ A single acquisition runs at startup. Only a complete study with both featured t
 
 The default local adapter uses the [official keyless onchain route](https://docs.coingecko.com/docs/keyless-public-api) at GeckoTerminal v2. The [multi-pool request](https://docs.coingecko.com/reference/pools-addresses) supplies creation times. The [hourly OHLCV request](https://docs.coingecko.com/reference/pool-ohlcv-contract-address) supplies USD trading volume. One call per pool covers both windows. Responses are checked and reduced on the server. Source observations are discarded after calculation. No history, price, volume series or per-pool USD amounts are returned by the UI API.
 
-The application exposes only fixed views. The browser can see the study design, collection status and derived comparisons. It never receives provider metadata dumps, candle records, price series or hourly amounts. The operator cannot choose a custom market through the UI. There is no data export. See [.env.example](.env.example) for non-secret settings. No configuration file is auto-loaded. The hosted entry accepts only keyless mode.
+The application exposes only fixed views. The browser can see the study design, collection status and derived comparisons. It never receives provider metadata dumps, candle records, price series or hourly amounts. The operator cannot choose a custom market through the UI. There is no data export. See [.env.example](.env.example) for non-secret settings. No configuration file is auto-loaded. The hosted replay and local keyless run use the same comparison format.
 
 ## How Solana is used
 

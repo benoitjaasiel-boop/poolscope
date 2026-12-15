@@ -12,6 +12,6 @@ services:
       - key: POOLSCOPE_BIND
         value: "0.0.0.0"
       - key: POOLSCOPE_SOURCE
-        value: keyless
-      - key: POOLSCOPE_PUBLIC_KEYLESS
-        value: "1"
+        value: snapshot
+      - key: POOLSCOPE_SAMPLE_B64
+        sync: false
