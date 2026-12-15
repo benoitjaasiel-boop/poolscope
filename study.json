@@ -1,0 +1,74 @@
+{
+  "locked_at": "2026-12-12T19:48:59.749304+00:00",
+  "network": "solana",
+  "pools": {
+    "LIANG": "J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi",
+    "CLAUDIA": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+    "RUMORS": "FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb",
+    "QI": "cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+    "baton": "Cb7ZRgPLhji3Th7htXyKEqbXvNjPpeTvckXuWakBUhXu",
+    "BITCAT": "SwXRqtT7AwkwfVJSrHKcXXbeHY8GX9J89Ciqyb2aSp8",
+    "LAURA": "8XaK2NrSqHPvKPEAGb8emmzZn9iRQ2QPcxDcqT8picfW",
+    "Poppy": "GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL",
+    "mihao": "Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz",
+    "FUNNY": "DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+    "LDR": "BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ",
+    "STONK": "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX",
+    "CATE": "HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3",
+    "SPCX": "FjuBy7jjf9DXj9d3R7cHpvcnoFW2iQxf7F7P3vqx4Jza"
+  },
+  "cohort": "The fixed 14 Solana pool addresses used in the earlier study. No replacements. Exploratory examples were already inspected.",
+  "windows": {
+    "original": [
+      "2026-12-08T13:00:00Z",
+      "2026-12-09T13:00:00Z"
+    ],
+    "later": [
+      "2026-12-11T00:00:00Z",
+      "2026-12-12T00:00:00Z"
+    ]
+  },
+  "primary": [
+    [
+      "STONK",
+      "LIANG"
+    ],
+    [
+      "RUMORS",
+      "LIANG"
+    ]
+  ],
+  "pairs": [
+    [
+      "LAURA",
+      "LDR"
+    ],
+    [
+      "baton",
+      "FUNNY"
+    ],
+    [
+      "CLAUDIA",
+      "SPCX"
+    ],
+    [
+      "RUMORS",
+      "Poppy"
+    ],
+    [
+      "CATE",
+      "mihao"
+    ],
+    [
+      "LIANG",
+      "BITCAT"
+    ],
+    [
+      "QI",
+      "STONK"
+    ]
+  ],
+  "selection": "Sort by case-sensitive base58 address as ASCII. Pair adjacent addresses once. All 91 unordered pairs in each window are shown separately. The panel contains the seven later-window pairs only.",
+  "endpoint": "Count later fixed pairs with a strict single-hour reversal. Publish all seven outcomes, eligible denominator, incomplete cases and failed requests. No replacement or imputation. Same pools, new time, not independent replication.",
+  "rule": "USD hourly positive valid OHLCV, full UTC hours after both creations. Count the partial opening hour for full totals only. A missing expected hour invalidates its full ratio. Require every shared full hour observed, at least two matches and nonzero initial difference. Remove each contiguous block of up to floor(n/2) from both. Strict sign change only. Select shortest reversal, largest swing against leader, earliest start. All times UTC, end exclusive."
+}

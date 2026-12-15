@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.log
+.venv/
+*.csv
+*.zip
+*.mp4
+*.jsonl
+*.json
+!study.json
